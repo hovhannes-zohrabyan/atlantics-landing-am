@@ -1,0 +1,25 @@
+{
+  "name": "atlantics-am-landing",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/noto-sans-armenian": "^5.3.1",
+    "@fontsource-variable/onest": "^5.3.2",
+    "@fontsource/eb-garamond": "^5.3.1",
+    "@fontsource/roboto-mono": "^5.3.1",
+    "@tabler/icons": "^3.59.0",
+    "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}

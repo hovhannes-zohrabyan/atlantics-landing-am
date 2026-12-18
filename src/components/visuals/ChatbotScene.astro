@@ -1,0 +1,42 @@
+---
+import Icon from '../Icon.astro';
+import Status from './Status.astro';
+import { t, type Locale } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const v = t(Astro.props.locale).visuals.chatbot;
+---
+
+<div class="v-scene v-chat">
+  <div class="v-phone">
+    <div class="v-screen">
+      <Status />
+      <div class="v-chat-head">
+        <Icon name="chevron-left" />
+        <span class="v-ico v-ico--gold"><Icon name="robot" /></span>
+        <span><b>{v.name}</b><span class="v-online">{v.status}</span></span>
+      </div>
+      <div class="v-msgs">
+        {
+          v.messages.map((m, i) => (
+            <span class:list={['v-msg', { 'v-msg--me': m.me }]} data-anim style={`--d:${i * 1.2}`}>
+              {m.text}
+            </span>
+          ))
+        }
+        <div class="v-quick" data-anim style="--d:5">{v.buttons.map((b) => <span>{b}</span>)}</div>
+      </div>
+      <div class="v-chat-input">
+        {v.input}
+        <span class="v-ico"><Icon name="send" /></span>
+      </div>
+    </div>
+  </div>
+  <div class="v-pill v-chat-badge" data-anim style="--d:2"><Icon name="bolt" />{v.badge}</div>
+  <div class="v-toast v-chat-toast" data-anim style="--d:6">
+    <span class="v-ico v-ico--green"><Icon name="shopping-bag" /></span>
+    <span><b>{v.toastTitle}</b>{v.toastText}</span>
+  </div>
+</div>

@@ -1,0 +1,47 @@
+---
+import Icon from '../Icon.astro';
+import { t, type Locale } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const v = t(Astro.props.locale).visuals.ai;
+---
+
+<div class="v-scene v-ai">
+  <div class="v-card v-ai-email">
+    <div class="v-row">
+      <span class="v-ico"><Icon name="mail" /></span>
+      <span><span class="v-label">{v.emailLabel}</span><b>{v.from}</b></span>
+    </div>
+    <span class="v-subject">{v.subject}</span>
+    <span class="v-file"><Icon name="file-type-pdf" />{v.file}</span>
+  </div>
+  <span class="v-link v-link--1"></span>
+  <div class="v-card v-ai-node" data-anim style="--d:1">
+    <div class="v-row">
+      <span class="v-ico v-ico--gold"><Icon name="sparkles" /></span>
+      <span><b>{v.aiTitle}</b><span class="v-label">{v.aiText}</span></span>
+    </div>
+    <div class="v-chips">{v.chips.map((c) => <span>{c}</span>)}</div>
+  </div>
+  <span class="v-link v-link--2"></span>
+  <div class="v-card v-ai-crm" data-anim style="--d:2.5">
+    <div class="v-row"><Icon name="table" />{v.crmTitle}</div>
+    <div class="v-table">
+      {v.cols.map((c) => <span class="v-th">{c}</span>)}
+      {
+        v.rows.map((r, i) =>
+          r.map((cell, j) => (
+            <span class:list={{ 'v-new': i === 0 }}>
+              {j === 2 ? <span class="v-status-tag">{cell}</span> : cell}
+            </span>
+          )),
+        )
+      }
+    </div>
+  </div>
+  <div class="v-pill v-ai-notify" data-anim style="--d:4">
+    <Icon name="brand-telegram" />{v.notify}
+  </div>
+</div>

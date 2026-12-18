@@ -1,0 +1,82 @@
+---
+import { clients } from '../config';
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const d = t(Astro.props.locale);
+---
+
+<section class="trusted container" aria-label={d.trusted}>
+  <p class="trusted__label">{d.trusted}</p>
+  <ul class="trusted__logos">
+    {
+      clients.map((c) => (
+        <li>
+          {c.src ? (
+            <img src={c.src} alt={c.name} width="100" height="100" loading="lazy" />
+          ) : (
+            <span class="placeholder" title="Logo placeholder">
+              {c.name}
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .trusted {
+    padding-top: 48px;
+    padding-bottom: 24px;
+  }
+  .trusted__label {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .trusted__logos {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0 48px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    gap: 32px;
+  }
+  .trusted__logos li {
+    display: flex;
+    justify-content: center;
+  }
+  .trusted__logos img {
+    height: 100px;
+    width: auto;
+  }
+  .placeholder {
+    display: grid;
+    place-items: center;
+    width: 120px;
+    height: 64px;
+    border: 1px dashed #cfcfcf;
+    border-radius: 10px;
+    font-size: 11px;
+    color: #a3a3a3;
+    text-align: center;
+    padding: 4px;
+  }
+  @media (max-width: 720px) {
+    .trusted__logos {
+      grid-template-columns: repeat(3, 1fr);
+      padding: 0;
+      gap: 20px;
+    }
+    .placeholder {
+      width: 96px;
+      height: 52px;
+    }
+    .trusted__logos img {
+      height: 64px;
+    }
+  }
+</style>

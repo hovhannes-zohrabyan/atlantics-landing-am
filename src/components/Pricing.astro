@@ -1,0 +1,428 @@
+---
+import Icon from './Icon.astro';
+import { prices } from '../config';
+import { t, formatAmount, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const d = t(locale);
+const p = d.pricing;
+
+const plans = {
+  landing: p.landingTiers.map((tier, i) => ({ ...tier, price: prices.landing[i] })),
+  store: p.storeTiers.map((tier, i) => ({ ...tier, price: prices.store[i] })),
+};
+const maintenance = p.maintenance.tiers.map((tier, i) => ({ ...tier, price: prices.maintenance[i] }));
+const money = (v: number) => `${formatAmount(v, locale)} ${p.currency}`;
+---
+
+<section class="pricing container" id="pricing">
+  <div class="pricing__box">
+    <div class="pricing__head">
+      <div>
+        <h2>{p.title}</h2>
+        <p class="muted">{p.subtitle}</p>
+      </div>
+      <a class="btn btn--navy" href="#inquiry">
+        {p.learnMore}<Icon name="arrow-up-right" class="arrow" />
+      </a>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label={p.setup.title}>
+      <button type="button" role="tab" id="tab-landing" aria-controls="plans-landing" aria-selected="true" data-plan="landing">
+        {p.tabs.landing}
+      </button>
+      <button type="button" role="tab" id="tab-store" aria-controls="plans-store" aria-selected="false" tabindex="-1" data-plan="store">
+        {p.tabs.store}
+      </button>
+    </div>
+
+    <div class="grid-2">
+      <!-- One-time setup packages -->
+      <article class="card">
+        <header class="card__head">
+          <h3><Icon name="vector-bezier-2" size={26} />{p.setup.title}</h3>
+          <p class="muted" data-plan-desc="landing">{p.setup.descLanding}</p>
+          <p class="muted" data-plan-desc="store" hidden>{p.setup.descStore}</p>
+        </header>
+        <button class="btn btn--navy btn--block" type="button" data-open="inquiry">
+          {p.talkToSales}<Icon name="arrow-up-right" class="arrow" />
+        </button>
+        {
+          (['landing', 'store'] as const).map((key) => (
+            <div
+              class="tiers"
+              id={`plans-${key}`}
+              role="tabpanel"
+              aria-labelledby={`tab-${key}`}
+              hidden={key !== 'landing'}
+            >
+              {plans[key].map((tier) => (
+                <div class="tier">
+                  <p class="tier__name">{tier.name}</p>
+                  <p class="tier__price">{money(tier.price)}</p>
+                  <ul class="tier__features">
+                    {tier.features.map((f) => (
+                      <li>
+                        <Icon name="check" size={13} strokeWidth={2} />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          ))
+        }
+      </article>
+
+      <!-- Monthly maintenance -->
+      <article class="card">
+        <header class="card__head">
+          <h3><Icon name="tool" size={26} />{p.maintenance.title}</h3>
+          <p class="muted">{p.maintenance.desc}</p>
+        </header>
+        <button class="btn btn--navy btn--block" type="button" data-open="inquiry">
+          {p.talkToSales}<Icon name="arrow-up-right" class="arrow" />
+        </button>
+        <div class="tiers">
+          {
+            maintenance.map((tier) => (
+              <div class="tier">
+                <p class="tier__name">{tier.name}</p>
+                <p class="tier__price">
+                  {money(tier.price)}
+                  <sup>{p.perMonth}</sup>
+                </p>
+                <ul class="tier__features">
+                  {tier.features.map((f) => (
+                    <li>
+                      <Icon name="check" size={13} strokeWidth={2} />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </article>
+    </div>
+
+    <!-- AI & chatbots: quote-based -->
+    <article class="card card--ai">
+      <div class="card__head card__head--ai">
+        <h3><Icon name="sparkles" size={26} />{p.ai.title}</h3>
+        <p class="muted">{p.ai.desc}</p>
+      </div>
+      <div class="ai__side">
+        <ul class="tier__features tier__features--ai">
+          {
+            p.ai.points.map((f) => (
+              <li>
+                <Icon name="check" size={13} strokeWidth={2} />
+                {f}
+              </li>
+            ))
+          }
+        </ul>
+        <button class="btn btn--navy" type="button" data-open="inquiry">
+          {p.ai.button}<Icon name="arrow-up-right" class="arrow" />
+        </button>
+      </div>
+    </article>
+
+    <div class="grid-extras">
+      <article class="card card--small">
+        <h3>{p.addons.title} <span class="badge badge--orange"><Icon name="plus" size={18} strokeWidth={2} /></span></h3>
+        <p class="muted">{p.addons.desc}</p>
+        <ul class="tier__features small__list">
+          {
+            p.addons.items.map((f) => (
+              <li>
+                <Icon name="check" size={13} strokeWidth={2} />
+                {f}
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+      <article class="card card--small">
+        <h3>{p.bundle.title} <span class="badge badge--sage">%</span></h3>
+        <p class="muted">{p.bundle.desc}</p>
+        <div class="small__list">
+          <button class="btn btn--navy" type="button" data-open="inquiry">
+            {p.talkToSales}<Icon name="arrow-up-right" class="arrow" />
+          </button>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.pricing [role="tab"]'));
+  const select = (tab: HTMLButtonElement) => {
+    const plan = tab.dataset.plan;
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(t.getAttribute('aria-controls')!);
+      if (panel) panel.hidden = !on;
+    });
+    document.querySelectorAll<HTMLElement>('[data-plan-desc]').forEach((el) => {
+      el.hidden = el.dataset.planDesc !== plan;
+    });
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      select(next);
+      next.focus();
+    });
+  });
+</script>
+
+<style>
+  .pricing {
+    padding-block: 24px 0;
+  }
+  .pricing__box {
+    background: var(--grey-50);
+    border-radius: var(--radius-lg);
+    padding: 64px 32px;
+  }
+  .pricing__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+  }
+  h2 {
+    font-size: clamp(40px, 5vw, 60px);
+  }
+  .pricing__head p {
+    margin-top: 14px;
+    max-width: 540px;
+    font-size: 16px;
+  }
+
+  .tabs {
+    display: inline-flex;
+    margin: 32px 0 20px;
+    padding: 4px;
+    background: var(--white);
+    border: 1px solid var(--grey-100);
+    border-radius: 999px;
+  }
+  .tabs button {
+    border: 0;
+    background: transparent;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .tabs button[aria-selected='true'] {
+    background: var(--navy);
+    color: var(--white);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .card {
+    background: var(--white);
+    border: 1px solid var(--grey-100);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+  }
+  .card__head {
+    background: var(--beige-soft);
+    border-radius: 20px;
+    padding: 22px 20px 20px;
+    margin-bottom: 16px;
+  }
+  .card__head p {
+    margin: 8px 0 0 36px;
+    max-width: 400px;
+    font-size: 15px;
+  }
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: clamp(24px, 2.6vw, 32px);
+    font-weight: 500;
+    color: var(--navy);
+  }
+  h3 :global(svg) {
+    flex: none;
+  }
+  :global(:lang(hy)) h3 {
+    font-size: clamp(20px, 1.9vw, 24px);
+  }
+
+  .tier {
+    padding: 24px 12px 20px;
+  }
+  .tier + .tier {
+    border-top: 1px solid var(--line);
+  }
+  .tier__name {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--beige);
+  }
+  .tier__price {
+    margin: 6px 0 14px;
+    font-family: var(--font-serif);
+    font-size: 36px;
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--navy);
+  }
+  .tier__price sup {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+    vertical-align: super;
+    margin-left: 2px;
+  }
+  .tier__features {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 24px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--navy);
+  }
+  .tier__features li {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .tier__features :global(svg) {
+    flex: none;
+    margin-top: 1px;
+  }
+
+  .card--ai {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+  .card__head--ai {
+    margin: 0;
+  }
+  .ai__side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+    padding: 8px 12px;
+  }
+
+  .grid-extras {
+    display: grid;
+    grid-template-columns: 1.85fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+  }
+  .card--small {
+    padding: 24px 28px 28px;
+  }
+  .card--small h3 {
+    gap: 12px;
+  }
+  .card--small > p {
+    margin-top: 8px;
+    font-size: 15px;
+    max-width: 560px;
+  }
+  .small__list {
+    margin-top: 16px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .badge {
+    display: inline-grid;
+    place-items: center;
+    min-width: 40px;
+    height: 32px;
+    padding: 0 8px;
+    border-radius: 999px;
+    color: var(--white);
+    font-family: var(--font-sans);
+    font-size: 20px;
+  }
+  .badge--orange {
+    background: var(--orange);
+  }
+  .badge--sage {
+    background: var(--sage);
+  }
+
+  @media (max-width: 960px) {
+    .grid-2,
+    .card--ai,
+    .grid-extras {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 720px) {
+    .pricing {
+      padding-inline: 12px;
+    }
+    .pricing__box {
+      padding: 40px 12px 12px;
+    }
+    .pricing__head {
+      padding-inline: 8px;
+    }
+    .tabs {
+      margin-inline: 0;
+    }
+    .pricing__head {
+      flex-direction: column;
+    }
+    .pricing__head .btn {
+      order: 2;
+    }
+    .tabs {
+      display: flex;
+    }
+    .tabs button {
+      flex: 1;
+      padding-inline: 10px;
+    }
+    .card__head p {
+      margin-left: 0;
+    }
+    .tier__features {
+      grid-template-columns: 1fr;
+    }
+    .card--small {
+      padding: 20px;
+    }
+  }
+</style>

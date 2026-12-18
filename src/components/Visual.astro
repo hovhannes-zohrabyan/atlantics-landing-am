@@ -1,0 +1,89 @@
+---
+/**
+ * Section image. Shows the real image when one is set in src/config.ts → images;
+ * otherwise a coded mockup of the service (src/components/visuals/*), in the page language.
+ */
+import '../styles/visuals.css';
+import { images } from '../config';
+import type { Locale } from '../i18n';
+import ProblemScene from './visuals/ProblemScene.astro';
+import LandingScene from './visuals/LandingScene.astro';
+import StoreScene from './visuals/StoreScene.astro';
+import AiScene from './visuals/AiScene.astro';
+import ChatbotScene from './visuals/ChatbotScene.astro';
+
+type Kind = keyof typeof images;
+interface Props {
+  kind: Kind;
+  alt: string;
+  locale: Locale;
+}
+const { kind, alt, locale } = Astro.props;
+const src = images[kind];
+const scenes = {
+  problem: ProblemScene,
+  landing: LandingScene,
+  store: StoreScene,
+  ai: AiScene,
+  chatbot: ChatbotScene,
+};
+const Scene = scenes[kind];
+---
+
+{
+  src ? (
+    <div class:list={['visual', `visual--${kind}`]}>
+      <img src={src} alt={alt} loading="lazy" decoding="async" />
+    </div>
+  ) : (
+    <div class:list={['visual', `visual--${kind}`]} role="img" aria-label={alt}>
+      <div aria-hidden="true">
+        <Scene locale={locale} />
+      </div>
+    </div>
+  )
+}
+
+<script>
+  // Fade the mockup details in when each card scrolls into view.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-in');
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.35 },
+    );
+    document.querySelectorAll('.visual').forEach((el) => {
+      if (el.getBoundingClientRect().top > window.innerHeight) io.observe(el);
+      else el.classList.add('is-in');
+    });
+    document.documentElement.classList.add('v-anim');
+  }
+</script>
+
+<style>
+  .visual {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    aspect-ratio: 580 / 680;
+    background: radial-gradient(120% 90% at 30% 20%, #f4ead8 0%, #e8d9bd 55%, #d9c39d 100%);
+  }
+  .visual--store,
+  .visual--chatbot {
+    background: radial-gradient(120% 90% at 70% 20%, #f1e1c9 0%, #e2c9a3 55%, #cfb184 100%);
+  }
+  .visual--ai {
+    background: radial-gradient(120% 90% at 50% 30%, #f2ece2 0%, #e4dacb 60%, #d3c6b2 100%);
+  }
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

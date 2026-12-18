@@ -1,0 +1,61 @@
+---
+import Icon from './Icon.astro';
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const d = t(Astro.props.locale);
+---
+
+<section class="cta container">
+  <div class="cta__box">
+    <div>
+      <h2>{d.ctaBand.title}</h2>
+      <p>{d.ctaBand.text}</p>
+    </div>
+    <button class="btn btn--beige" type="button" data-open="inquiry">
+      {d.ctaBand.button}<Icon name="arrow-up-right" class="arrow" />
+    </button>
+  </div>
+</section>
+
+<style>
+  .cta {
+    padding-block: 80px 96px;
+    border-top: 1px solid var(--line);
+    margin-top: 32px;
+  }
+  .cta__box {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 32px;
+    padding: 32px 32px 34px;
+    background: var(--navy);
+    border-radius: var(--radius-md);
+    color: var(--white);
+  }
+  h2 {
+    font-size: clamp(34px, 4vw, 52px);
+  }
+  :global(:lang(hy)) h2 {
+    font-size: clamp(28px, 3.1vw, 40px);
+  }
+  p {
+    margin-top: 14px;
+    max-width: 580px;
+    font-size: 15px;
+    color: var(--beige);
+  }
+  @media (max-width: 720px) {
+    .cta {
+      padding-block: 48px;
+      border-top: 0;
+    }
+    .cta__box {
+      flex-direction: column;
+      padding: 32px 24px;
+    }
+  }
+</style>

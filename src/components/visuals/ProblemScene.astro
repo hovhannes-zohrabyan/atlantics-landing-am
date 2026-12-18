@@ -1,0 +1,44 @@
+---
+import Icon from '../Icon.astro';
+import Status from './Status.astro';
+import { t, type Locale } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const v = t(Astro.props.locale).visuals.problem;
+---
+
+<div class="v-scene v-problem">
+  <div class="v-phone">
+    <div class="v-screen">
+      <Status />
+      <div class="v-inbox-head">
+        <b>{v.title}</b>
+        <span>{v.unread}</span>
+      </div>
+      <ul class="v-inbox">
+        {
+          v.chats.map((c, i) => (
+            <li data-anim style={`--d:${i * 0.5}`}>
+              <span class="v-avatar">{c.name[0]}</span>
+              <span class="v-inbox-main">
+                <b>{c.name}</b>
+                <span class="v-ellipsis">{c.text}</span>
+              </span>
+              <span class="v-inbox-meta">
+                <span>{c.time}</span>
+                <span class="v-badge">{c.count}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+  <div class="v-toast v-problem-missed" data-anim style="--d:4">
+    <span class="v-ico v-ico--red"><Icon name="phone-x" /></span>
+    <span><b>{v.missed}</b>{v.missedSub}</span>
+  </div>
+  <div class="v-pill v-problem-pile" data-anim style="--d:5">{v.pile}</div>
+</div>

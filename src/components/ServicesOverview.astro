@@ -1,0 +1,100 @@
+---
+import Icon from './Icon.astro';
+import { services } from '../config';
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const d = t(Astro.props.locale);
+---
+
+<section class="overview container section" id="services">
+  <h2>{d.services.title}</h2>
+  <ul class="overview__grid">
+    {
+      services.map((s, i) => (
+        <li>
+          <a href={`#${s.id}`} class="card">
+            <Icon name={s.icon} size={24} />
+            <h3>{d.services.items[i].title}</h3>
+            <p class="muted">{d.services.items[i].text}</p>
+            <span class="card__more">
+              {d.services.more}
+              <Icon name="arrow-up-right" size={12} strokeWidth={2} />
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .overview {
+    padding-top: 100px;
+    padding-bottom: 32px;
+  }
+  h2 {
+    font-size: clamp(28px, 3vw, 36px);
+    font-weight: 500;
+  }
+  .overview__grid {
+    list-style: none;
+    margin: 44px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding-top: 40px;
+    border-top: 1px solid var(--line);
+    text-decoration: none;
+    color: var(--navy);
+  }
+  h3 {
+    margin: 22px 0 14px;
+    font-size: 19px;
+    font-weight: 500;
+  }
+  .card p {
+    font-size: 15px;
+    max-width: 250px;
+  }
+  .card__more {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 2px;
+    margin-top: auto;
+    padding-top: 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--beige);
+    transition: color 0.2s;
+  }
+  .card:hover .card__more {
+    color: var(--navy);
+  }
+  @media (max-width: 960px) {
+    .overview__grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 32px 20px;
+    }
+  }
+  @media (max-width: 560px) {
+    .overview {
+      padding-top: 56px;
+    }
+    .overview__grid {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .card {
+      padding-top: 28px;
+    }
+  }
+</style>

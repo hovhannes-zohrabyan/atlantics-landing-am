@@ -1,0 +1,59 @@
+---
+import Icon from '../Icon.astro';
+import Status from './Status.astro';
+import { t, formatAmount, type Locale } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const d = t(locale);
+const v = d.visuals.store;
+const price = `${formatAmount(8500, locale)} ${d.pricing.currency}`;
+const methodIcons = ['credit-card', 'wallet', 'cash'] as const;
+---
+
+<div class="v-scene v-store">
+  <div class="v-phone">
+    <div class="v-screen">
+      <Status />
+      <div class="v-shop-head">
+        <Icon name="chevron-left" />
+        <span>{v.shop}</span>
+        <span class="v-cart"><Icon name="shopping-cart" /></span>
+      </div>
+      <div class="v-product-img"><span class="v-mug"></span></div>
+      <div class="v-product">
+        <b class="v-ellipsis">{v.product}</b>
+        <div class="v-price-row">
+          <span class="v-price">{price}</span>
+          <span class="v-qty"><Icon name="minus" />1<Icon name="plus" /></span>
+        </div>
+      </div>
+      <div class="v-pay-title">{v.payTitle}</div>
+      <div class="v-methods">
+        {
+          v.methods.map((m, i) => (
+            <span class:list={['v-method', { 'is-on': i === 0 }]}>
+              <span class="v-ellipsis">{m}</span>
+              <Icon name={methodIcons[i]} />
+            </span>
+          ))
+        }
+      </div>
+      <span class="v-btn v-pay">{v.pay} {price}</span>
+    </div>
+  </div>
+  <div class="v-toast v-store-toast" data-anim style="--d:1">
+    <span class="v-ico v-ico--green"><Icon name="circle-check" /></span>
+    <span><b>{v.toastTitle}</b>{price} · {v.toastText}</span>
+  </div>
+  <div class="v-card v-stats" data-anim style="--d:3">
+    <span>{v.statsLabel}</span>
+    <b>14</b>
+    <div class="v-bars">
+      <i style="height:40%"></i><i style="height:62%"></i><i style="height:48%"></i><i style="height:75%"></i><i
+        style="height:58%"></i><i style="height:86%"></i><i style="height:100%"></i>
+    </div>
+  </div>
+</div>

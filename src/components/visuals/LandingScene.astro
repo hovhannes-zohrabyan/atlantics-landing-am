@@ -1,0 +1,42 @@
+---
+import Icon from '../Icon.astro';
+import { t, type Locale } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const v = t(Astro.props.locale).visuals.landing;
+---
+
+<div class="v-scene v-landing">
+  <div class="v-browser">
+    <div class="v-browser-bar"><i></i><i></i><i></i><span class="v-url">{v.url}</span></div>
+    <div class="v-site">
+      <div class="v-site-nav">
+        <span class="v-site-logo"></span>
+        <span class="v-site-links">{v.nav.map((n) => <span>{n}</span>)}</span>
+      </div>
+      <div class="v-site-hero">
+        <div class="v-site-copy">
+          <span class="v-eyebrow">{v.eyebrow}</span>
+          <b class="v-headline">{v.headline}</b>
+          <p>{v.sub}</p>
+          <span class="v-btn">{v.cta}</span>
+        </div>
+        <div class="v-site-img"><span></span><span></span></div>
+      </div>
+      <div class="v-site-features"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+  <div class="v-card v-landing-form" data-anim style="--d:1">
+    <b>{v.formTitle}</b>
+    <span class="v-input">{v.namePh}</span>
+    <span class="v-input">{v.phonePh}</span>
+    <span class="v-btn v-btn--gold v-btn--block">{v.submit}</span>
+  </div>
+  <div class="v-toast v-landing-toast" data-anim style="--d:3">
+    <span class="v-ico v-ico--gold"><Icon name="bell" /></span>
+    <span><b>{v.toastTitle}</b>{v.toastText}</span>
+    <span class="v-time">{v.toastTime}</span>
+  </div>
+</div>

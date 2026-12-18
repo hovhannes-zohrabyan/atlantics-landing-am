@@ -1,0 +1,282 @@
+---
+/**
+ * The "call me back" and "send an inquiry" dialogs.
+ * Any element with data-open="phone" | "inquiry" opens the matching dialog.
+ *
+ * Submissions go to Web3Forms (PUBLIC_WEB3FORMS_KEY), which emails them to you.
+ * Without a key, the visitor's email client opens with the message pre-filled.
+ * Each successful submission is also sent to Google Analytics as a `generate_lead` event.
+ */
+import Icon from './Icon.astro';
+import { site } from '../config';
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const f = t(locale).forms;
+---
+
+<dialog class="dialog" id="dialog-phone" aria-labelledby="dialog-phone-title">
+  <form class="form" data-form="phone" data-key={site.web3formsKey} data-email={site.email} data-locale={locale}>
+    <button class="dialog__close" type="button" data-close aria-label={f.close}><Icon name="x" size={22} /></button>
+    <input type="checkbox" name="botcheck" class="form__trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <h2 id="dialog-phone-title">{f.phone.title}</h2>
+    <p class="muted">{f.phone.text}</p>
+    <label>
+      <span>{f.name}</span>
+      <input name="name" autocomplete="name" />
+    </label>
+    <label>
+      <span>{f.phoneLabel} *</span>
+      <input name="phone" type="tel" autocomplete="tel" required placeholder="+374 __ ___ ___" />
+    </label>
+    <button class="btn btn--navy btn--block" type="submit" data-label={f.phone.submit} data-sending={f.sending}>
+      {f.phone.submit}
+    </button>
+    <p class="form__status" role="status" data-success={f.success} data-error={f.error}></p>
+  </form>
+</dialog>
+
+<dialog class="dialog" id="dialog-inquiry" aria-labelledby="dialog-inquiry-title">
+  <form class="form" data-form="inquiry" data-key={site.web3formsKey} data-email={site.email} data-locale={locale}>
+    <button class="dialog__close" type="button" data-close aria-label={f.close}><Icon name="x" size={22} /></button>
+    <input type="checkbox" name="botcheck" class="form__trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <h2 id="dialog-inquiry-title">{f.inquiry.title}</h2>
+    <p class="muted">{f.inquiry.text}</p>
+    <div class="form__row">
+      <label>
+        <span>{f.name} *</span>
+        <input name="name" autocomplete="name" required />
+      </label>
+      <label>
+        <span>{f.company}</span>
+        <input name="company" autocomplete="organization" />
+      </label>
+    </div>
+    <label>
+      <span>{f.contact} *</span>
+      <input name="contact" autocomplete="email" required />
+    </label>
+    <label>
+      <span>{f.service}</span>
+      <select name="service">
+        {f.serviceOptions.map((o) => <option>{o}</option>)}
+      </select>
+    </label>
+    <label>
+      <span>{f.message}</span>
+      <textarea name="message" rows="4"></textarea>
+    </label>
+    <button class="btn btn--navy btn--block" type="submit" data-label={f.inquiry.submit} data-sending={f.sending}>
+      {f.inquiry.submit}
+    </button>
+    <p class="form__status" role="status" data-success={f.success} data-error={f.error}></p>
+  </form>
+</dialog>
+
+<script>
+  type Gtag = (...args: unknown[]) => void;
+  const track = (event: string, params: Record<string, unknown>) =>
+    (window as unknown as { gtag?: Gtag }).gtag?.('event', event, params);
+
+  const SUBJECTS: Record<string, string> = {
+    phone: 'Call-back request — atlantics.am',
+    inquiry: 'Project inquiry — atlantics.am',
+  };
+
+  const open = (name: string) => {
+    const dialog = document.getElementById(`dialog-${name}`) as HTMLDialogElement | null;
+    if (!dialog) return;
+    dialog.showModal();
+    dialog.querySelector<HTMLInputElement>('input:not([type="checkbox"])')?.focus();
+    track('form_open', { form_type: name });
+  };
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    const opener = target.closest<HTMLElement>('[data-open]');
+    if (opener) {
+      e.preventDefault();
+      open(opener.dataset.open!);
+      return;
+    }
+    if (target.closest('[data-close]')) {
+      target.closest('dialog')?.close();
+      return;
+    }
+    // Click on the backdrop closes the dialog.
+    if (target instanceof HTMLDialogElement) target.close();
+  });
+
+  document.querySelectorAll<HTMLFormElement>('form[data-form]').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const button = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+      const status = form.querySelector<HTMLElement>('.form__status')!;
+      const { key, email, locale } = form.dataset;
+      const type = form.dataset.form!;
+      const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+      const isBot = 'botcheck' in data;
+      delete data.botcheck;
+
+      status.textContent = '';
+      status.classList.remove('is-error');
+
+      const succeed = () => {
+        form.reset();
+        status.textContent = status.dataset.success!;
+        track('generate_lead', { form_type: type, language: locale });
+      };
+
+      // Spam bots tick the hidden checkbox: pretend it worked and send nothing.
+      if (isBot) return succeed();
+
+      if (!key) {
+        // No form service configured: hand the message to the visitor's email client.
+        const body = Object.entries(data)
+          .filter(([, v]) => v)
+          .map(([k, v]) => `${k}: ${v}`)
+          .join('\n');
+        location.href = `mailto:${email}?subject=${encodeURIComponent(SUBJECTS[type])}&body=${encodeURIComponent(body)}`;
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = button.dataset.sending!;
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: key,
+            subject: SUBJECTS[type],
+            from_name: 'atlantics.am',
+            ...(data.contact?.includes('@') ? { replyto: data.contact } : {}),
+            ...data,
+            language: locale,
+            page: location.href,
+          }),
+        });
+        const json = (await res.json().catch(() => ({}))) as { success?: boolean };
+        if (!res.ok || !json.success) throw new Error(String(res.status));
+        succeed();
+      } catch {
+        status.classList.add('is-error');
+        status.textContent = `${status.dataset.error} ${email}`;
+      } finally {
+        button.disabled = false;
+        button.textContent = button.dataset.label!;
+      }
+    });
+  });
+</script>
+
+<style>
+  .dialog {
+    width: min(520px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-lg);
+    color: var(--navy);
+    background: var(--white);
+    box-shadow: 0 24px 64px rgb(19 32 88 / 0.25);
+  }
+  .dialog::backdrop {
+    background: rgb(19 32 88 / 0.55);
+    backdrop-filter: blur(2px);
+  }
+  .form {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 36px 32px 28px;
+  }
+  .dialog__close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 4px;
+  }
+  h2 {
+    font-size: 34px;
+    padding-right: 32px;
+  }
+  .form > p.muted {
+    margin-top: -6px;
+    font-size: 15px;
+  }
+  .form__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #dcdcdc;
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--navy);
+  }
+  textarea {
+    resize: vertical;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--navy);
+  }
+  .form .btn {
+    margin-top: 4px;
+  }
+  .form .btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  .form__trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+  .form__status {
+    min-height: 1em;
+    font-size: 14px;
+    color: #4d6b3a;
+  }
+  .form__status:empty {
+    display: none;
+  }
+  .form__status.is-error {
+    color: #b3261e;
+  }
+  @media (max-width: 480px) {
+    .form {
+      padding: 32px 20px 24px;
+    }
+    .form__row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

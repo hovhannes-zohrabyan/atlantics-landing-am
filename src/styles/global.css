@@ -1,0 +1,260 @@
+/* Colors sampled from the Figma export. Replace with exact values when available. */
+:root {
+  --navy: #132058;
+  --navy-80: #313c6d;
+  --beige: #cdbfa7;
+  --beige-soft: #f0e7d7;
+  --grey-50: #f6f6f6;
+  --grey-100: #e9e9e9;
+  --line: #ececec;
+  --text: #132058;
+  --muted: #6f6f6f;
+  --orange: #e8b582;
+  --sage: #8e9c78;
+  --white: #ffffff;
+
+  --font-serif: 'EB Garamond', 'Noto Sans Armenian Variable', Georgia, serif;
+  --font-armenian: 'Noto Sans Armenian Variable', 'DM Sans Variable', system-ui, sans-serif;
+  --font-sans: 'DM Sans Variable', 'Noto Sans Armenian Variable', 'Onest Variable', system-ui, sans-serif;
+  --font-mono: 'Roboto Mono', 'Noto Sans Armenian Variable', ui-monospace, monospace;
+
+  --container: 1200px;
+  --gutter: 40px;
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --gutter: 20px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--white);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.08;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Pill buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.btn .arrow {
+  width: 10px;
+  height: 10px;
+  align-self: flex-start;
+  margin-top: 13px;
+  stroke-width: 2.2;
+}
+
+.btn--navy {
+  color: var(--navy);
+}
+.btn--navy:hover {
+  background: var(--navy);
+  color: var(--white);
+}
+
+.btn--beige {
+  color: var(--beige);
+}
+.btn--beige:hover {
+  background: var(--beige);
+  color: var(--navy);
+  border-color: var(--beige);
+}
+
+.btn--soft {
+  color: var(--beige);
+  border-color: var(--grey-100);
+  min-width: 280px;
+}
+.btn--soft:hover {
+  border-color: var(--beige);
+  color: var(--navy);
+}
+
+.btn--block {
+  width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--beige);
+  outline-offset: 3px;
+}
+
+/* Check lists */
+.checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.checklist li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  color: var(--navy);
+}
+.checklist li svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 3px;
+}
+
+/* "The Goal" note */
+.goal {
+  display: grid;
+  grid-template-columns: 86px 1fr;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 22px 20px;
+  background: var(--grey-100);
+  border-radius: var(--radius-sm);
+}
+.goal__label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  padding-top: 3px;
+}
+.goal__text {
+  font-size: 15px;
+  color: var(--navy);
+  max-width: 380px;
+}
+
+@media (max-width: 480px) {
+  .goal {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
+.section {
+  padding-block: 64px;
+}
+
+/* Armenian: monospace text (feature lists, labels, footer) has no Armenian glyphs and
+   spaces them out, so use Noto Sans Armenian instead. */
+:lang(hy) {
+  --font-mono: var(--font-armenian);
+}
+
+/* Armenian: all headings use Noto Sans Armenian (Latin words included, so mixed
+   headings like "AI ինտեգրացիաներ" stay in one typeface). Prices keep EB Garamond. */
+/* html:lang() outranks the per-component heading styles. */
+html:lang(hy) h1,
+html:lang(hy) h2,
+html:lang(hy) h3 {
+  font-family: var(--font-armenian);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+/* Armenian letters have tall ascenders/descenders; give body text more room too. */
+html:lang(hy) body {
+  line-height: 1.6;
+}

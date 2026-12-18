@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Hero from './Hero.astro';
+import TrustedBy from './TrustedBy.astro';
+import ServicesOverview from './ServicesOverview.astro';
+import FeatureSection from './FeatureSection.astro';
+import CtaBand from './CtaBand.astro';
+import Pricing from './Pricing.astro';
+import Inquiry from './Inquiry.astro';
+import Footer from './Footer.astro';
+import Dialogs from './Dialogs.astro';
+import { services } from '../config';
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const d = t(locale);
+---
+
+<Base locale={locale} title={d.meta.title} description={d.meta.description}>
+  <div id="top">
+    <Header locale={locale} />
+    <main>
+      <Hero locale={locale} />
+      <TrustedBy locale={locale} />
+      <ServicesOverview locale={locale} />
+
+      <FeatureSection
+        locale={locale}
+        title={d.problem.title}
+        text={d.problem.text}
+        points={d.problem.points}
+        goal={d.problem.goal}
+        goalLabel={d.goalLabel}
+        image="problem"
+      />
+      {
+        services.map((s, i) => {
+          const f = d.features[s.id];
+          return (
+            <FeatureSection
+              locale={locale}
+              id={s.id}
+              title={f.title}
+              text={f.text}
+              points={f.points}
+              goal={f.goal}
+              goalLabel={d.goalLabel}
+              image={s.image}
+              reverse={i % 2 === 0}
+            />
+          );
+        })
+      }
+
+      <CtaBand locale={locale} />
+      <Pricing locale={locale} />
+      <Inquiry locale={locale} />
+    </main>
+    <Footer locale={locale} />
+  </div>
+  <Dialogs locale={locale} />
+</Base>

@@ -1,0 +1,86 @@
+---
+import Logo from './Logo.astro';
+import { site } from '../config';
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const d = t(Astro.props.locale);
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <div class="footer__top">
+      <div>
+        <Logo />
+        <p class="footer__tagline">{d.footer.tagline}</p>
+      </div>
+      <div class="footer__contact">
+        <p>{d.footer.contact}</p>
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© {year} Atlantics. {d.footer.rights}</span>
+      <span>{d.footer.motto}</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--navy);
+    color: var(--beige);
+  }
+  .footer__inner {
+    padding-block: 56px 40px;
+    max-width: 1200px;
+  }
+  .footer__top {
+    display: flex;
+    justify-content: space-between;
+    gap: 32px;
+  }
+  .footer__tagline {
+    margin-top: 14px;
+    max-width: 300px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .footer__contact {
+    text-align: right;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .footer__contact a {
+    display: inline-block;
+    margin-top: 12px;
+    text-decoration: none;
+  }
+  .footer__contact a:hover {
+    color: var(--white);
+  }
+  .footer__bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 80px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  @media (max-width: 720px) {
+    .footer__top,
+    .footer__bottom {
+      flex-direction: column;
+    }
+    .footer__contact {
+      text-align: left;
+    }
+    .footer__bottom {
+      margin-top: 48px;
+    }
+  }
+</style>

@@ -1,0 +1,87 @@
+---
+/**
+ * Tabler outline icons, inlined at build time.
+ * Add a new icon by importing it below and listing it in `icons`.
+ */
+import arrowUpRight from '@tabler/icons/outline/arrow-up-right.svg?raw';
+import check from '@tabler/icons/outline/check.svg?raw';
+import layout from '@tabler/icons/outline/layout.svg?raw';
+import shoppingBag from '@tabler/icons/outline/shopping-bag.svg?raw';
+import sparkles from '@tabler/icons/outline/sparkles.svg?raw';
+import messageChatbot from '@tabler/icons/outline/message-chatbot.svg?raw';
+import plus from '@tabler/icons/outline/plus.svg?raw';
+import tool from '@tabler/icons/outline/tool.svg?raw';
+import vectorBezier2 from '@tabler/icons/outline/vector-bezier-2.svg?raw';
+import menu2 from '@tabler/icons/outline/menu-2.svg?raw';
+import x from '@tabler/icons/outline/x.svg?raw';
+import chevronDown from '@tabler/icons/outline/chevron-down.svg?raw';
+import brainCircuit from '@tabler/icons/outline/brain-circuit.svg?raw';
+import phoneX from '@tabler/icons/outline/phone-x.svg?raw';
+import bell from '@tabler/icons/outline/bell.svg?raw';
+import mail from '@tabler/icons/outline/mail.svg?raw';
+import paperclip from '@tabler/icons/outline/paperclip.svg?raw';
+import chevronLeft from '@tabler/icons/outline/chevron-left.svg?raw';
+import shoppingCart from '@tabler/icons/outline/shopping-cart.svg?raw';
+import creditCard from '@tabler/icons/outline/credit-card.svg?raw';
+import wallet from '@tabler/icons/outline/wallet.svg?raw';
+import cash from '@tabler/icons/outline/cash.svg?raw';
+import circleCheck from '@tabler/icons/outline/circle-check.svg?raw';
+import robot from '@tabler/icons/outline/robot.svg?raw';
+import send from '@tabler/icons/outline/send.svg?raw';
+import brandTelegram from '@tabler/icons/outline/brand-telegram.svg?raw';
+import bolt from '@tabler/icons/outline/bolt.svg?raw';
+import table from '@tabler/icons/outline/table.svg?raw';
+import minus from '@tabler/icons/outline/minus.svg?raw';
+import fileTypePdf from '@tabler/icons/outline/file-type-pdf.svg?raw';
+
+const icons = {
+  'arrow-up-right': arrowUpRight,
+  check,
+  layout,
+  'shopping-bag': shoppingBag,
+  sparkles,
+  'message-chatbot': messageChatbot,
+  plus,
+  tool,
+  'vector-bezier-2': vectorBezier2,
+  'menu-2': menu2,
+  x,
+  'chevron-down': chevronDown,
+  'brain-circuit': brainCircuit,
+  'phone-x': phoneX,
+  'bell': bell,
+  'mail': mail,
+  'paperclip': paperclip,
+  'chevron-left': chevronLeft,
+  'shopping-cart': shoppingCart,
+  'credit-card': creditCard,
+  'wallet': wallet,
+  'cash': cash,
+  'circle-check': circleCheck,
+  'robot': robot,
+  'send': send,
+  'brand-telegram': brandTelegram,
+  'bolt': bolt,
+  'table': table,
+  minus,
+  'file-type-pdf': fileTypePdf,
+};
+
+export type IconName = keyof typeof icons;
+
+interface Props {
+  name: IconName;
+  class?: string;
+  size?: number;
+  strokeWidth?: number;
+}
+
+const { name, class: className = '', size = 24, strokeWidth = 1.6 } = Astro.props;
+const svg = icons[name]
+  .replace(/class="[^"]*"/, `class="${className}" aria-hidden="true" focusable="false"`)
+  .replace(/width="24"/, `width="${size}"`)
+  .replace(/height="24"/, `height="${size}"`)
+  .replace(/stroke-width="2"/, `stroke-width="${strokeWidth}"`);
+---
+
+<Fragment set:html={svg} />
