@@ -2,11 +2,12 @@
 /** Atlantics wordmark (public/logo.png, trimmed from incoming/Atlantics-logo-transparent.png). */
 interface Props {
   class?: string;
+  loading?: 'eager' | 'lazy';
 }
-const { class: className = '' } = Astro.props;
+const { class: className = '', loading } = Astro.props;
 ---
 
-<img class:list={['logo', className]} src="/logo.png" alt="Atlantics" width="541" height="100" />
+<img class:list={['logo', className]} src="/logo.png" alt="Atlantics" width="541" height="100" loading={loading} />
 
 <style>
   .logo {

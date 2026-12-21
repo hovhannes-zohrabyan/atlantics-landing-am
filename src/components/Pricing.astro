@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { prices } from '../config';
+import { prices, monthlyPlans, monthlyTerm, chatbotAddon } from '../config';
 import { t, formatAmount, type Locale } from '../i18n';
 
 interface Props {
@@ -16,6 +16,15 @@ const plans = {
 };
 const maintenance = p.maintenance.tiers.map((tier, i) => ({ ...tier, price: prices.maintenance[i] }));
 const money = (v: number) => `${formatAmount(v, locale)} ${p.currency}`;
+const fill = (text: string, amount: number) => text.replace('{amount}', money(amount));
+
+const m = p.monthly;
+const upfront = fill(m.upfront, 0);
+const monthly = m.plans.map((plan, i) => {
+  const cfg = monthlyPlans[i];
+  const saving = cfg.setup + cfg.care * monthlyTerm - cfg.price * monthlyTerm;
+  return { ...plan, ...cfg, saving };
+});
 ---
 
 <section class="pricing container" id="pricing">
@@ -30,6 +39,84 @@ const money = (v: number) => `${formatAmount(v, locale)} ${p.currency}`;
       </a>
     </div>
 
+    <div class="billing" role="tablist" aria-label={p.billing.label}>
+      <button type="button" role="tab" id="tab-monthly" aria-controls="billing-monthly" aria-selected="true">
+        {p.billing.monthly}<span class="billing__hint">{upfront}</span>
+      </button>
+      <button type="button" role="tab" id="tab-once" aria-controls="billing-once" aria-selected="false" tabindex="-1">
+        {p.billing.oneTime}
+      </button>
+    </div>
+
+    <!-- Monthly plans: the default way to buy -->
+    <div id="billing-monthly" role="tabpanel" aria-labelledby="tab-monthly">
+      <div class="monthly__intro">
+        <h3>{m.title}</h3>
+        <p class="muted">{m.desc}</p>
+      </div>
+      <div class="plans">
+        {
+          monthly.map((plan) => (
+            <article class:list={['plan', { 'plan--popular': plan.popular }]}>
+              {plan.popular && <span class="plan__flag">{m.popular}</span>}
+              <p class="tier__name">{plan.name}</p>
+              <p class="plan__price">
+                {money(plan.price)}
+                <sup>{p.perMonth}</sup>
+              </p>
+              <div class="plan__chips">
+                <span class="chip chip--sage">{upfront}</span>
+                {plan.saving > 0 && <span class="chip chip--orange">{fill(m.save, plan.saving)}</span>}
+              </div>
+              <ol class="plan__timeline">
+                <li>
+                  <span class="plan__when">{m.firstYear}</span>
+                  <span>
+                    {money(plan.price)}
+                    {p.perMonth}
+                  </span>
+                </li>
+                <li>
+                  <span class="plan__when">{m.after}</span>
+                  <span>{fill(m.afterText, plan.after)}</span>
+                </li>
+              </ol>
+              <ul class="tier__features plan__features">
+                {plan.features.map((f) => (
+                  <li>
+                    <Icon name="check" size={13} strokeWidth={2} />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <button
+                class:list={['btn', 'btn--block', plan.popular ? 'btn--beige' : 'btn--navy']}
+                type="button"
+                data-open="inquiry"
+              >
+                {m.cta}<Icon name="arrow-up-right" class="arrow" />
+              </button>
+            </article>
+          ))
+        }
+      </div>
+      <article class="card addon">
+        <span class="addon__icon"><Icon name="message-chatbot" size={26} /></span>
+        <div>
+          <h3>{m.addon.title}</h3>
+          <p class="muted">{m.addon.desc}</p>
+        </div>
+        <p class="addon__price">
+          +{money(chatbotAddon)}
+          <sup>{p.perMonth}</sup>
+        </p>
+      </article>
+      <p class="plans__note">{m.note}</p>
+    </div>
+
+    <!-- One-time purchase -->
+    <div id="billing-once" role="tabpanel" aria-labelledby="tab-once" hidden>
+    <p class="once__desc muted">{p.billing.oneTimeDesc}</p>
     <div class="tabs" role="tablist" aria-label={p.setup.title}>
       <button type="button" role="tab" id="tab-landing" aria-controls="plans-landing" aria-selected="true" data-plan="landing">
         {p.tabs.landing}
@@ -110,6 +197,7 @@ const money = (v: number) => `${formatAmount(v, locale)} ${p.currency}`;
         </div>
       </article>
     </div>
+    </div>
 
     <!-- AI & chatbots: quote-based -->
     <article class="card card--ai">
@@ -163,27 +251,32 @@ const money = (v: number) => `${formatAmount(v, locale)} ${p.currency}`;
 </section>
 
 <script>
-  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.pricing [role="tab"]'));
-  const select = (tab: HTMLButtonElement) => {
-    const plan = tab.dataset.plan;
-    tabs.forEach((t) => {
-      const on = t === tab;
-      t.setAttribute('aria-selected', String(on));
-      t.tabIndex = on ? 0 : -1;
-      const panel = document.getElementById(t.getAttribute('aria-controls')!);
-      if (panel) panel.hidden = !on;
-    });
-    document.querySelectorAll<HTMLElement>('[data-plan-desc]').forEach((el) => {
-      el.hidden = el.dataset.planDesc !== plan;
-    });
-  };
-  tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => select(tab));
-    tab.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
-      select(next);
-      next.focus();
+  // Each tab list in the section (monthly / one-time, then landing / store) switches its own panels.
+  document.querySelectorAll<HTMLElement>('.pricing [role="tablist"]').forEach((list) => {
+    const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const select = (tab: HTMLButtonElement) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls')!);
+        if (panel) panel.hidden = !on;
+      });
+      const plan = tab.dataset.plan;
+      if (plan) {
+        document.querySelectorAll<HTMLElement>('[data-plan-desc]').forEach((el) => {
+          el.hidden = el.dataset.planDesc !== plan;
+        });
+      }
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        select(next);
+        next.focus();
+      });
     });
   });
 </script>
@@ -236,6 +329,254 @@ const money = (v: number) => `${formatAmount(v, locale)} ${p.currency}`;
   .tabs button[aria-selected='true'] {
     background: var(--navy);
     color: var(--white);
+  }
+
+  /* Monthly / one-time switch */
+  .billing {
+    display: inline-flex;
+    margin-top: 36px;
+    padding: 5px;
+    background: var(--navy);
+    border-radius: 999px;
+  }
+  .billing button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    background: transparent;
+    padding: 12px 24px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--beige);
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .billing button[aria-selected='true'] {
+    background: var(--white);
+    color: var(--navy);
+  }
+  .billing__hint {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--sage);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .monthly__intro {
+    margin: 32px 0 20px;
+  }
+  .monthly__intro p {
+    margin-top: 8px;
+    max-width: 560px;
+    font-size: 15px;
+  }
+  .once__desc {
+    margin-top: 32px;
+    max-width: 560px;
+    font-size: 15px;
+  }
+  .once__desc + .tabs {
+    margin-top: 20px;
+  }
+
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    align-items: stretch;
+  }
+  .plan {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+    border: 1px solid var(--grey-100);
+    border-radius: var(--radius-lg);
+    padding: 28px 24px 24px;
+  }
+  .plan--popular {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--white);
+  }
+  .plan__flag {
+    position: absolute;
+    top: -13px;
+    left: 24px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--orange);
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .plan__price {
+    margin: 6px 0 12px;
+    font-family: var(--font-serif);
+    font-size: 40px;
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--navy);
+  }
+  .plan--popular .plan__price {
+    color: var(--white);
+  }
+  .plan__price sup {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-left: 2px;
+  }
+  .plan--popular .plan__price sup {
+    color: var(--beige);
+  }
+  .plan__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .chip--sage {
+    background: var(--sage);
+    color: var(--white);
+  }
+  .chip--orange {
+    background: var(--orange);
+    color: var(--navy);
+  }
+
+  /* Months 1–12 → after: a two-step timeline */
+  .plan__timeline {
+    list-style: none;
+    margin: 20px 0;
+    padding: 16px 0;
+    border-block: 1px solid var(--line);
+    display: grid;
+    gap: 14px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .plan--popular .plan__timeline {
+    border-color: var(--navy-80);
+  }
+  .plan__timeline li {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    padding-left: 22px;
+  }
+  .plan__timeline li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--sage);
+  }
+  .plan__timeline li + li::before {
+    background: transparent;
+    border: 2px solid var(--beige);
+    box-sizing: border-box;
+  }
+  .plan__timeline li:first-child::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 19px;
+    bottom: -12px;
+    width: 2px;
+    background: var(--line);
+  }
+  .plan--popular .plan__timeline li:first-child::after {
+    background: var(--navy-80);
+  }
+  .plan__when {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .plan--popular .plan__when {
+    color: var(--beige);
+  }
+  .plan .plan__features {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .plan--popular .plan__features {
+    color: var(--white);
+  }
+  .plan--popular .btn {
+    background: var(--beige);
+    border-color: var(--beige);
+    color: var(--navy);
+  }
+  .plan--popular .btn:hover {
+    background: var(--white);
+    border-color: var(--white);
+  }
+  .plan .btn {
+    margin-top: auto;
+  }
+
+  .addon {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 28px;
+  }
+  .addon__icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--beige-soft);
+    color: var(--navy);
+  }
+  .addon h3 {
+    font-size: clamp(22px, 2.2vw, 28px);
+  }
+  .addon div p {
+    margin-top: 4px;
+    font-size: 15px;
+  }
+  .addon__price {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+  .addon__price sup {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .plans__note {
+    margin-top: 14px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
   }
 
   .grid-2 {
@@ -383,6 +724,7 @@ const money = (v: number) => `${formatAmount(v, locale)} ${p.currency}`;
   }
 
   @media (max-width: 960px) {
+    .plans,
     .grid-2,
     .card--ai,
     .grid-extras {
@@ -423,6 +765,26 @@ const money = (v: number) => `${formatAmount(v, locale)} ${p.currency}`;
     }
     .card--small {
       padding: 20px;
+    }
+    .billing {
+      display: flex;
+    }
+    .billing button {
+      flex: 1;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-inline: 10px;
+    }
+    .plans {
+      gap: 28px;
+    }
+    .addon {
+      grid-template-columns: auto 1fr;
+      padding: 20px;
+    }
+    .addon__price {
+      grid-column: 1 / -1;
     }
   }
 </style>

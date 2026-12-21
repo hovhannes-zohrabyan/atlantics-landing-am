@@ -18,10 +18,10 @@ export const en = {
     language: 'Language',
   },
   hero: {
-    titleAccent: 'Grow your business',
-    titleRest: 'with modern websites, online stores and AI',
+    titleAccent: 'Your business’s next step:',
+    titleRest: 'a website, an online store and AI',
     subtitle:
-      'Atlantics builds landing pages, online stores with online payments, AI integrations and chatbots for businesses in Armenia, all built for growth, efficiency and customer trust.',
+      'Online stores, chatbots and AI solutions that help you grow by being available where your customers are.',
     cta: 'Leave your phone number — we’ll call you',
   },
   trusted: 'Trusted by:',
@@ -117,12 +117,48 @@ export const en = {
   pricing: {
     title: 'Pricing',
     subtitle:
-      'Transparent one-time fees for websites and online stores. AI integrations and chatbots are priced per project after a free consultation.',
+      'Start with no upfront payment and pay monthly, or buy your website outright. Custom AI integrations are priced per project after a free consultation.',
     learnMore: 'Learn more',
     talkToSales: 'Talk to sales',
     perMonth: '/month',
     currency: 'AMD',
     tabs: { landing: 'Landing page', store: 'Online store' },
+    billing: {
+      label: 'How would you like to pay?',
+      monthly: 'Monthly',
+      oneTime: 'One-time purchase',
+      oneTimeDesc: 'Prefer to own your site from day one? Pay once for the build, then pick a care plan.',
+    },
+    monthly: {
+      title: 'Launch now, pay monthly',
+      desc: 'Your website, hosting, security and support for one fixed monthly fee. No large payment to get started.',
+      upfront: '{amount} upfront',
+      popular: 'Most popular',
+      save: 'Save {amount}',
+      firstYear: 'Months 1–12',
+      after: 'After 12 months',
+      afterText: '{amount}/month for hosting, care and support',
+      cta: 'Get started',
+      note: 'Monthly plans run for 12 months. The total is never more than paying for the site and a year of care upfront.',
+      plans: [
+        {
+          name: 'Landing',
+          features: ['One page, up to 5 sections', '2 revision rounds', 'Lead form to email or Telegram', 'Hosting, SSL & security updates', 'Live in 5–7 days'],
+        },
+        {
+          name: 'Business Landing',
+          features: ['Up to 5 pages: home, services, about, contact and more', 'Lead forms to email or Telegram', 'Google Maps & social media integration', 'SEO setup for every page', 'Analytics & ad pixel setup', '3 revision rounds', 'Hosting, SSL & security updates', 'Live in 7–10 days'],
+        },
+        {
+          name: 'Store',
+          features: ['Online store with online payments', 'Up to 3 additional pages', '1 hour of content updates/month', 'Daily backups & 24h support', 'Live in 5–7 days'],
+        },
+      ],
+      addon: {
+        title: 'Add an AI chatbot',
+        desc: 'A chatbot that answers your customers 24/7 on your website and messengers. Works with any monthly plan.',
+      },
+    },
     setup: {
       title: 'Website setup packages',
       descLanding:
@@ -137,7 +173,7 @@ export const en = {
       },
       {
         name: 'Business',
-        features: ['One page, up to 10 sections', '3 revision rounds', 'Analytics & ad pixel setup', '7–10 day delivery'],
+        features: ['Up to 5 pages', '3 revision rounds', 'Analytics & ad pixel setup', 'Google Maps & social media integration', 'SEO setup for every page', '7–10 day delivery'],
       },
       {
         name: 'Premium',
@@ -196,7 +232,6 @@ export const en = {
     title: 'Project inquiry',
     text1:
       'Tell us about your business and what you want to achieve. Whether it’s a landing page, an online store, an AI integration or a chatbot, we’ll suggest the right solution and a clear plan.',
-    text2: 'Not sure yet what you need? That’s fine. We’ll help you work it out.',
     button: 'Send an inquiry',
   },
   footer: {

@@ -1,0 +1,100 @@
+---
+/**
+ * schema.org data (JSON-LD) describing the business, its services and prices,
+ * for search engines and AI assistants. Text follows the page language.
+ */
+import { site as siteInfo, prices, publicSocials, monthlyPlans, chatbotAddon } from '../config';
+import { t, locales, localeTags, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  canonical: URL;
+}
+const { locale, title, description, canonical } = Astro.props;
+const d = t(locale);
+const root = new URL('/', Astro.site).toString();
+const orgId = `${root}#organization`;
+const siteId = `${root}#website`;
+
+const priced = (amounts: number[], extra: Record<string, unknown> = {}) => ({
+  '@type': 'AggregateOffer',
+  priceCurrency: 'AMD',
+  lowPrice: Math.min(...amounts),
+  highPrice: Math.max(...amounts),
+  offerCount: amounts.length,
+  ...extra,
+});
+const service = (name: string, text: string, offers?: object) => ({
+  '@type': 'Offer',
+  itemOffered: { '@type': 'Service', name, description: text, provider: { '@id': orgId } },
+  ...(offers ?? {}),
+});
+
+const perMonth = (price: number) => ({
+  price,
+  priceCurrency: 'AMD',
+  priceSpecification: { '@type': 'UnitPriceSpecification', price, priceCurrency: 'AMD', unitCode: 'MON' },
+});
+
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': orgId,
+      name: siteInfo.name,
+      url: root,
+      logo: new URL('/logo.png', Astro.site).toString(),
+      image: new URL('/og-image.png', Astro.site).toString(),
+      description: d.meta.description,
+      email: siteInfo.email,
+      areaServed: { '@type': 'Country', name: 'Armenia' },
+      knowsLanguage: locales.map((l) => localeTags[l]),
+      sameAs: publicSocials.map((s) => s.href),
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'sales',
+        email: siteInfo.email,
+        availableLanguage: ['Armenian', 'Russian', 'English'],
+      },
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: d.services.title,
+        itemListElement: [
+          service(d.features.landing.title, d.features.landing.text, priced(prices.landing)),
+          service(d.features.store.title, d.features.store.text, priced(prices.store)),
+          service(d.features.ai.title, d.features.ai.text),
+          service(d.features.chatbot.title, d.features.chatbot.text),
+          service(d.pricing.maintenance.title, d.pricing.maintenance.desc, priced(prices.maintenance)),
+          ...d.pricing.monthly.plans.map((plan, i) =>
+            service(`${plan.name} (${d.pricing.billing.monthly})`, plan.features.join('; '), perMonth(monthlyPlans[i].price)),
+          ),
+          service(d.pricing.monthly.addon.title, d.pricing.monthly.addon.desc, perMonth(chatbotAddon)),
+        ],
+      },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': siteId,
+      url: root,
+      name: siteInfo.name,
+      inLanguage: locales.map((l) => localeTags[l]),
+      publisher: { '@id': orgId },
+    },
+    {
+      '@type': 'WebPage',
+      '@id': canonical.toString(),
+      url: canonical.toString(),
+      name: title,
+      description,
+      inLanguage: localeTags[locale],
+      isPartOf: { '@id': siteId },
+      about: { '@id': orgId },
+    },
+  ],
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(graph)} />

@@ -15,7 +15,7 @@ const d = t(Astro.props.locale);
       clients.map((c) => (
         <li>
           {c.src ? (
-            <img src={c.src} alt={c.name} width="100" height="100" loading="lazy" />
+            <img src={c.src} alt={c.name} width="100" height="100" />
           ) : (
             <span class="placeholder" title="Logo placeholder">
               {c.name}
